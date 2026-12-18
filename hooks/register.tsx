@@ -194,12 +194,14 @@ async function currentLine($: EngineInterface): Promise<string> {
   return bandText(effort ?? undefined, cache ?? undefined, now)
 }
 
-async function pressCompact($: EngineInterface): Promise<void> {
-  const toast = await compactToast($)
-
-  if (toast !== undefined) {
-    $.ui.toast(toast)
-  }
+// Does not await: a compaction outlasts the press hook's 10 s budget, so the press returns at once and the
+// outcome is toasted when the compaction ends. compactToast catches every rejection, so nothing goes unhandled.
+function pressCompact($: EngineInterface): void {
+  void compactToast($).then(toast => {
+    if (toast !== undefined) {
+      $.ui.toast(toast)
+    }
+  })
 }
 
 // The text to toast after a compaction attempt, or undefined when it ran and there is nothing to say.
