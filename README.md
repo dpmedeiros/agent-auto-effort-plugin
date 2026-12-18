@@ -20,9 +20,35 @@ Run `/reload-plugins` or restart Claude Code. The band appears above the prompt.
 - **Judge.** Before each prompt you type, the mod asks a small model (`haiku` by default) to rate the prompt with a four-level rubric. It sends only the first 2,000 characters of the prompt and a short rubric. It never sends the conversation.
 - **Apply.** Every request of that turn in the main conversation uses the chosen level. Subagent requests, and models that take no effort setting, are left alone. The limits that Claude Code itself sets (an organization cap, `maxEffortLevel`, `CLAUDE_CODE_EFFORT_LEVEL`) still apply.
 - **Fail open.** If the judge fails, times out (5 seconds) or answers something other than one level, the turn runs at your session's own effort. The prompt always goes through unchanged.
-- **Band.** `effort high · cache 3:42` shows the last level the judge chose and the time left on the prompt cache. `Compact` runs `/compact`. While a turn is running the button explains that it must wait.
+- **Band.** A line above the prompt shows the last level the judge chose, the time left on the prompt cache and a Compact button. See [The band](#the-band).
 
 The judge runs only for prompts you type or send from a Remote Control client. It skips slash commands, background notifications, scheduled prompts, other sessions' messages and prompts typed while a turn is running.
+
+## The band
+
+One dim line above the prompt box, with a `Compact` button on the same row:
+
+```
+effort high · cache 3:42   [Compact]
+```
+
+- **`effort <level>`** is the level the judge chose for your latest judged prompt. It reads `effort —` before any prompt has been judged, and after a failed judge call. It is the last choice, not a reading of the live request, so a prompt queued during a turn (which is not judged) leaves the previous level on display.
+- **`cache m:ss`** is the time left on the prompt cache, counting down each second. It never rolls over into hours. It reads `cache cold` once the cache has expired or when the engine reports none.
+- **`Compact`** compacts the conversation, as `/compact` does. Compaction is refused while a turn is running, so the button then shows "Wait for the turn to finish, then press Compact." If the engine skips the compaction, it shows "Compact skipped: <reason>".
+
+The band is hidden while the engine is showing a survey and when the mod is off (`/auto-effort off`).
+
+## The cache countdown
+
+Claude Code sends the whole conversation with every request. The API caches that prefix, so a request that finds it cached pays the cheaper cache-read rate for the cached part and the normal input rate only for the new tokens. The cache expires after a time to live if nothing uses it, and a request that reads it pushes the expiry out again.
+
+The band's `cache m:ss` is the time left until that expiry, taken from the engine's own prompt-cache report. `cache cold` means the cached prefix is gone.
+
+- **Warm.** The next prompt pays the read rate on the cached conversation. In the one session I measured (about 120,000 tokens of context), each prompt read about 120,000 tokens from the cache and wrote between 15 and 1,130 new ones.
+- **Cold.** The next prompt re-sends the whole conversation and pays the cache-write rate on all of it. Writes cost more than ordinary input and reads cost much less. See Anthropic's pricing page for the current multipliers, which this repository does not restate. The cost grows with the size of the conversation.
+- **Compact.** When the band says `cold`, the next prompt rewrites the conversation anyway, so compacting first makes that rewrite smaller. Compacting while the cache is warm discards a cache you are still getting the discount on.
+
+The countdown shows which price band your next prompt will land in. It does not change what the mod does. The mod's own effect on the cache is under Known limits.
 
 ## Commands and settings
 
