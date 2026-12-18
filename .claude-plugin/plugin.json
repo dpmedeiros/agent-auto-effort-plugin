@@ -1,0 +1,31 @@
+{
+  "name": "auto-effort",
+  "version": "0.1.0",
+  "description": "Picks a reasoning effort for each prompt with a small model and shows it in a band above the prompt.",
+  "author": { "name": "Daniel Medeiros" },
+  "license": "Apache-2.0",
+  "keywords": ["effort", "reasoning", "prompt-cache"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "minEffort": {
+      "type": "string",
+      "title": "Lowest effort",
+      "description": "The lowest reasoning effort the judge may choose.",
+      "default": "low",
+      "options": ["low", "medium", "high", "xhigh"]
+    },
+    "maxEffort": {
+      "type": "string",
+      "title": "Highest effort",
+      "description": "The highest reasoning effort the judge may choose.",
+      "default": "high",
+      "options": ["low", "medium", "high", "xhigh"]
+    },
+    "judgeModel": {
+      "type": "string",
+      "title": "Judge model",
+      "description": "The model that reads each prompt and picks the effort.",
+      "default": "haiku"
+    }
+  }
+}
