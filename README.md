@@ -1,12 +1,12 @@
 # Auto Effort
 
-Auto Effort is a Claude Code mod that picks the reasoning effort for each prompt. A small model reads your prompt and chooses `low`, `medium`, `high` or `xhigh`. The mod applies that level to the turn's requests. A band above the prompt shows the level in force, a countdown for the prompt cache, and a Compact button.
+**Claude Code only.** Auto Effort uses Claude Code’s mod API to set reasoning effort and draw its status display above the prompt. Codex’s hook loader rejects the `modules` configuration that registers the mod.
 
-It works only in Claude Code. It uses the mod API, so Codex cannot load it.
+Auto Effort picks the reasoning effort for each prompt. A small model reads your prompt and chooses `low`, `medium`, `high` or `xhigh`. The mod applies that level to the turn's requests. A band above the prompt shows the level in force, a countdown for the prompt cache, and a Compact button.
 
 ## Install
 
-Add the marketplace once, then install the mod:
+In Claude Code, add the marketplace once and install the mod.
 
 ```sh
 claude plugin marketplace add dpmedeiros/agent-plugin-marketplace
