@@ -1,0 +1,32 @@
+[
+  {
+    "id": "quick-lookup",
+    "prompt": "What is the flag for printing the version of the report CLI?",
+    "expected": "low"
+  },
+  {
+    "id": "single-file-behavior",
+    "prompt": "In format.ts, extend the existing date formatter to accept an optional timezone. Keep UTC as the default and add tests for UTC and America/Chicago. Use the date library already imported in the file.",
+    "expected": "medium"
+  },
+  {
+    "id": "debug-lost-acknowledgments",
+    "prompt": "Occasionally our queue acknowledges delivery but the worker retries and writes the same invoice twice. Trace the API, worker and database transaction. Find the root cause and implement and verify a fix in the affected files.",
+    "expected": "high"
+  },
+  {
+    "id": "architecture-with-unsettled-constraints",
+    "prompt": "We are combining three independently deployed billing products into one system. Their account models, ownership boundaries and regional retention duties conflict. Identify the decisions we must settle and propose a migration architecture, rollout and recovery plan for review.",
+    "expected": "xhigh"
+  },
+  {
+    "id": "quoted-effort-words",
+    "prompt": "Change the single visible label from ‘high effort’ to ‘more time’ in the help card. Leave the feature and its settings alone.",
+    "expected": "low"
+  },
+  {
+    "id": "brief-request-with-broad-debugging",
+    "prompt": "Debug and fix intermittent login failures spanning our API gateway, token refresh service, and mobile client.",
+    "expected": "high"
+  }
+]

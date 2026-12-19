@@ -76,7 +76,8 @@ claude plugin test .
 claude plugin validate .
 ```
 
-`hooks/*.test.ts` test the pure helpers. `acceptance/` tests the mod's behavior through the engine's own test kit.
+`hooks/*.test.ts` test the pure helpers. `acceptance/` tests the mod's behavior through the engine's own test kit. The [effort judge evals](evals/README.md)
+check the model's effort choices on synthetic requests.
 
 ## License
 
