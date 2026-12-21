@@ -32,7 +32,7 @@ One dim line above the prompt box, with a `Compact` button on the same row:
 effort high · cache 3:42   [Compact]
 ```
 
-- **`effort <level>`** is the level the judge chose for your latest judged prompt. It reads `effort —` before any prompt has been judged, and after a failed judge call. It is the last choice, not a reading of the live request, so a prompt queued during a turn (which is not judged) leaves the previous level on display.
+- **`effort <level>`** shows the last successful judge choice. Before the first successful judgment it reads `effort —`. Failed judge calls and prompts that skip judging leave the displayed choice in place. The current request can run at the session's own effort.
 - **`cache m:ss`** is the time left on the prompt cache, counting down each second. It never rolls over into hours. It reads `cache cold` once the cache has expired or when the engine reports none.
 - **`Compact`** compacts the conversation, as `/compact` does. Compaction is refused while a turn is running, so the button then shows "Wait for the turn to finish, then press Compact." If the engine skips the compaction, it shows "Compact skipped: <reason>".
 
@@ -40,15 +40,7 @@ The band is hidden while the engine is showing a survey and when the mod is off 
 
 ## The cache countdown
 
-Claude Code sends the whole conversation with every request. The API caches that prefix, so a request that finds it cached pays the cheaper cache-read rate for the cached part and the normal input rate only for the new tokens. The cache expires after a time to live if nothing uses it, and a request that reads it pushes the expiry out again.
-
-The band's `cache m:ss` is the time left until that expiry, taken from the engine's own prompt-cache report. `cache cold` means the cached prefix is gone.
-
-- **Warm.** The next prompt pays the read rate on the cached conversation. In the one session I measured (about 120,000 tokens of context), each prompt read about 120,000 tokens from the cache and wrote between 15 and 1,130 new ones.
-- **Cold.** The next prompt re-sends the whole conversation and pays the cache-write rate on all of it. Writes cost more than ordinary input and reads cost much less. See Anthropic's pricing page for the current multipliers, which this repository does not restate. The cost grows with the size of the conversation.
-- **Compact.** When the band says `cold`, the next prompt rewrites the conversation anyway, so compacting first makes that rewrite smaller. Compacting while the cache is warm discards a cache you are still getting the discount on.
-
-The countdown shows which price band your next prompt will land in. It does not change what the mod does. The mod's own effect on the cache is under Known limits.
+The countdown uses Claude Code's reported cache expiry. While the conversation prefix is cached, the next request may reuse it at the cache-read rate. Once the cache expires, the next request can incur a cache write. Compacting can shorten the next cache write. Compacting a warm conversation discards its existing cached prefix.
 
 ## Commands and settings
 
@@ -61,11 +53,10 @@ The text of each judged prompt (up to 2,000 characters) goes to the judge model 
 
 ## Known limits
 
-- **Cost is unmeasured.** Each judged prompt adds one small model call and a short delay before the turn starts. This repository makes no claim that the mod saves money. Measure it on your own work.
-- **Cache effect of a changed level: checked once, no miss seen.** In one live session on Claude Sonnet 5.5, with about 120,000 tokens of context and a one-hour cache, the level went from `low` to `high` and back to `low` on consecutive prompts. Each request read the whole earlier conversation from the cache and wrote only its new tokens, and the engine listed no cache-miss cause. That is one session, one model and one change in each direction. Claude Code's mod documentation says a model that takes effort per message leaves the cached prefix alone and that other models pay a cache write for a different level, so check your own model before you rely on this.
-- **Queued prompts** typed while a turn runs are not judged and run at your session's effort.
-- **An explicit `/effort` choice** looks the same as the default to the mod, so it is replaced. Use `/auto-effort off` to opt out.
-- The mod keeps its chosen level in memory. A reload during a turn drops it and that turn finishes at the session's effort.
+- Each judgment adds one model call and a short delay. Total cost savings remain unmeasured.
+- In one Claude Sonnet 5.5 session, the cache stayed warm through a change from `low` to `high` and back. Cache behavior can vary by model.
+- An explicit `/effort` setting can be replaced by the judge. Use `/auto-effort off` to keep control of the session effort.
+- Reloading the mod during a turn clears its in-memory effort choice. The turn then uses the session effort.
 
 ## Development
 
