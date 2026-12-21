@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "auto-effort",
+  "version": "0.2.0",
+  "description": "Choose reasoning effort for each prompt with a small judge model.",
+  "author": { "name": "Daniel Medeiros" },
+  "license": "Apache-2.0",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Auto Effort",
+        "shortDescription": "Choose reasoning effort for each prompt",
+        "category": "Productivity"
+      },
+      "hooks": "./hooks/conocidex/hooks.json"
+    }
+  }
+}

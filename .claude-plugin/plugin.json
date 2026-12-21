@@ -1,6 +1,6 @@
 {
   "name": "auto-effort",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Picks a reasoning effort for each prompt with a small model and shows it in a band above the prompt.",
   "author": { "name": "Daniel Medeiros" },
   "license": "Apache-2.0",

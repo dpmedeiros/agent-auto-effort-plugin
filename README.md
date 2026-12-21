@@ -1,10 +1,10 @@
 # Auto Effort
 
-**Claude Code only.** Auto Effort uses Claude Code’s mod API to set reasoning effort and draw its status display above the prompt. Codex’s hook loader rejects the `modules` configuration that registers the mod.
-
-Auto Effort picks the reasoning effort for each prompt. A small model reads your prompt and chooses `low`, `medium`, `high` or `xhigh`. The mod applies that level to the turn's requests. A band above the prompt shows the level in force, a countdown for the prompt cache, and a Compact button.
+Auto Effort chooses how much reasoning a turn needs. A small judge model reads the opening prompt and chooses `low`, `medium`, `high`, or `xhigh`. Both hosts keep the session's effort when a judge call fails or returns an invalid label.
 
 ## Install
+
+### Claude Code
 
 In Claude Code, add the marketplace once and install the mod.
 
@@ -15,7 +15,22 @@ claude plugin install auto-effort@agent-plugin-marketplace
 
 Run `/reload-plugins` or restart Claude Code. The band appears above the prompt.
 
-## What it does
+### Conocidex
+
+Use a Conocidex build that supports the Auto Effort prompt hook and Node.js 22.18 or later. Add the marketplace once and install the plugin.
+
+```sh
+conocidex plugin marketplace add dpmedeiros/agent-plugin-marketplace
+conocidex plugin add auto-effort@agent-plugin-marketplace
+```
+
+Set `AUTO_EFFORT_OPENAI_API_KEY` in the environment you launch Conocidex from. Use an OpenAI API key with access to the judge model. Open `/hooks` and review and trust Auto Effort's `UserPromptSubmit` hook. Upgrades may require trusting the updated hook in the same menu.
+
+The hook sends the rubric and up to 2,000 characters of the opening prompt to the OpenAI Responses API. The separate API key opts in to that request and its billing. The hook picks from the levels the active model advertises. It skips slash commands and prompts for ineligible turns. Older builds leave the session effort in effect.
+
+Set `AUTO_EFFORT_JUDGE_MODEL` to override the default judge (`gpt-5.6-luna`). Choose a Responses API model that supports `reasoning.effort: none`. Set `AUTO_EFFORT_MIN` and `AUTO_EFFORT_MAX` to bound the choice. They default to `low` and `high`. A single eligible level needs no model call. Clear `AUTO_EFFORT_OPENAI_API_KEY` before launching Conocidex or disable the hook in `/hooks` to turn Auto Effort off.
+
+## Claude Code behavior
 
 - **Judge.** Before each prompt you type, the mod asks a small model (`haiku` by default) to rate the prompt with a four-level rubric. It sends only the first 2,000 characters of the prompt and a short rubric. It never sends the conversation.
 - **Apply.** Every request of that turn in the main conversation uses the chosen level. Subagent requests, and models that take no effort setting, are left alone. The limits that Claude Code itself sets (an organization cap, `maxEffortLevel`, `CLAUDE_CODE_EFFORT_LEVEL`) still apply.
@@ -24,7 +39,7 @@ Run `/reload-plugins` or restart Claude Code. The band appears above the prompt.
 
 The judge runs only for prompts you type or send from a Remote Control client. It skips slash commands, background notifications, scheduled prompts, other sessions' messages and prompts typed while a turn is running.
 
-## The band
+### The band
 
 One dim line above the prompt box, with a `Compact` button on the same row:
 
@@ -38,20 +53,20 @@ effort high · cache 3:42   [Compact]
 
 The band is hidden while the engine is showing a survey and when the mod is off (`/auto-effort off`).
 
-## The cache countdown
+### The cache countdown
 
 The countdown uses Claude Code's reported cache expiry. While the conversation prefix is cached, the next request may reuse it at the cache-read rate. Once the cache expires, the next request can incur a cache write. Compacting can shorten the next cache write. Compacting a warm conversation discards its existing cached prefix.
 
-## Commands and settings
+### Commands and settings
 
 - `/auto-effort on`, `/auto-effort off` and `/auto-effort status` switch the mod and show its state. The choice persists across sessions. When the mod is off it makes no judge calls and draws no band.
 - Settings in the plugin's config menu: `minEffort` (default `low`), `maxEffort` (default `high`) and `judgeModel` (default `haiku`). `xhigh` is chosen only when you raise `maxEffort`.
 
-## What leaves your machine
+### What leaves your machine
 
 The text of each judged prompt (up to 2,000 characters) goes to the judge model through your own Claude session and credentials. Nothing goes to any other service. The calls are billed to your session and count in its cost.
 
-## Known limits
+### Known limits
 
 - Each judgment adds one model call and a short delay. Total cost savings remain unmeasured.
 - In one Claude Sonnet 5.5 session, the cache stayed warm through a change from `low` to `high` and back. Cache behavior can vary by model.
@@ -60,11 +75,12 @@ The text of each judged prompt (up to 2,000 characters) goes to the judge model 
 
 ## Development
 
-The mod ships its tests. From a checkout, run them with the mod folder as the argument:
+Run the host tests from a checkout of the plugin.
 
 ```sh
 claude plugin test .
 claude plugin validate .
+node hooks/conocidex/submit.test.mjs
 ```
 
 `hooks/*.test.ts` test the pure helpers. `acceptance/` tests the mod's behavior through the engine's own test kit. The [effort judge evals](evals/README.md)
