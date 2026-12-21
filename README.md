@@ -17,7 +17,7 @@ Run `/reload-plugins` or restart Claude Code. The band appears above the prompt.
 
 ### Conocidex
 
-Use a Conocidex build that supports the Auto Effort prompt hook and Node.js 22.18 or later. Add the marketplace once and install the plugin.
+Use a Conocidex build that supports the Auto Effort prompt hook. Install Node.js 22.18 or later in the 22.x line, or Node.js 24.2 or later, and make sure `node` is on the `PATH` used to launch Conocidex. Add the marketplace once and install the plugin.
 
 ```sh
 conocidex plugin marketplace add dpmedeiros/agent-plugin-marketplace
@@ -28,7 +28,9 @@ Set `AUTO_EFFORT_OPENAI_API_KEY` in the environment you launch Conocidex from. U
 
 The hook sends the rubric and up to 2,000 characters of the opening prompt to the OpenAI Responses API. The separate API key opts in to that request and its billing. The hook picks from the levels the active model advertises. It skips slash commands and prompts for ineligible turns. Older builds leave the session effort in effect.
 
-Set `AUTO_EFFORT_JUDGE_MODEL` to override the default judge (`gpt-5.6-luna`). Choose a Responses API model that supports `reasoning.effort: none`. Set `AUTO_EFFORT_MIN` and `AUTO_EFFORT_MAX` to bound the choice. They default to `low` and `high`. A single eligible level needs no model call. Clear `AUTO_EFFORT_OPENAI_API_KEY` before launching Conocidex or disable the hook in `/hooks` to turn Auto Effort off.
+Set `AUTO_EFFORT_JUDGE_MODEL` to override the default judge (`gpt-5.6-luna`). Choose a Responses API model that supports `reasoning.effort: none`. Set `AUTO_EFFORT_MIN` and `AUTO_EFFORT_MAX` to bound the choice. They default to `low` and `high`. A single eligible level needs no model call. Clear `AUTO_EFFORT_OPENAI_API_KEY` before launching Conocidex to skip judging, or disable the hook in `/hooks` to turn it off entirely.
+
+The enabled, trusted hook stops the prompt if Node.js is missing or incompatible, even without an API key. Install a supported Node.js release, relaunch Conocidex, and submit the prompt again. If the hook reports that Auto Effort could not start with a supported Node.js release, reinstall the plugin and review its hook in `/hooks` before retrying.
 
 ## Claude Code behavior
 

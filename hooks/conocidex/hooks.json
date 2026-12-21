@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${PLUGIN_ROOT}/hooks/conocidex/submit.mjs\"",
+            "command": "/bin/sh \"${PLUGIN_ROOT}/hooks/conocidex/submit.sh\"",
             "timeout": 6,
             "statusMessage": "Choosing reasoning effort"
           }
