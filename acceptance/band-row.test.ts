@@ -24,6 +24,7 @@ type Setup = { $: Engine; on: On }
 type CacheCase = { name: string; isWarm: boolean; msLeft?: number; ttl?: '5m' | '1h'; expected: string }
 
 const COLD_LINE = 'effort — · cache cold'
+const ENGINE_ROW = 'Engine prompt row'
 
 const CACHE_CASES: CacheCase[] = [
   { name: 'five minutes left', isWarm: true, msLeft: 300_000, expected: 'effort — · cache 5:00' },
@@ -78,7 +79,8 @@ async function expectBandAbsent(rig: Rig, spec: BandSpec): Promise<void> {
 
   expect(reading.line, 'no effort line is drawn').toBeUndefined()
   expect(reading.button, 'no Compact button is drawn').toBeUndefined()
-  expect(await drawing.keepsBeneath(), 'the hook answered with next(e)').toBe(true)
+  const engineRow = await drawing.find({ type: 'Text', text: ENGINE_ROW })
+  expect(engineRow?.text, 'the engine row is preserved').toBe(ENGINE_ROW)
   await drawing.unmount()
 }
 
@@ -91,6 +93,10 @@ async function judgeOnePrompt(rig: Rig, { reply, turnId }: { reply: string; turn
 }
 
 async function startedRig({ $, on }: Setup): Promise<Rig> {
+  on('ui.render', { component: 'AbovePrompt' }, ($, event) => {
+    const { Text } = $.ui.resolve(event)
+    return Text({ children: ENGINE_ROW })
+  })
   const rig = createRig({ $, on })
   await startSession(rig)
 
