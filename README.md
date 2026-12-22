@@ -17,7 +17,7 @@ Run `/reload-plugins` or restart Claude Code. The band appears above the prompt.
 
 ### Conocidex
 
-Use a Conocidex build that supports the Auto Effort prompt hook. Install Node.js 22.18 or later in the 22.x line, or Node.js 24.2 or later, and make sure `node` is on the `PATH` used to launch Conocidex. Add the marketplace once and install the plugin.
+Use a build from the [Conocidex branch](https://github.com/dpmedeiros/codex/tree/conocidex) that supports the Auto Effort prompt hook. Install Node.js 22.18 or later in the 22.x line, or Node.js 24.2 or later, and make sure `node` is on the `PATH` used to launch Conocidex. Add the marketplace once and install the plugin.
 
 ```sh
 conocidex plugin marketplace add dpmedeiros/agent-plugin-marketplace
