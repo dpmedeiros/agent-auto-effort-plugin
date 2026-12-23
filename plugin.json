@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "auto-effort",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Choose reasoning effort for each prompt with a small judge model.",
   "author": { "name": "Daniel Medeiros" },
   "license": "Apache-2.0",
