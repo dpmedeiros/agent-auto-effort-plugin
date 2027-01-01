@@ -15,6 +15,8 @@ claude plugin install auto-effort@agent-plugin-marketplace
 
 Run `/reload-plugins` or restart Claude Code. The band appears above the prompt.
 
+Auto Effort needs Claude Code 2.1.333 or later. That release added the prompt-cache figures the band's countdown reads. The minimum comes from Claude Code's changelog. No older release was tested.
+
 ### Conocidex
 
 Use a build from the [Conocidex branch](https://github.com/dpmedeiros/codex/tree/conocidex) that supports the Auto Effort prompt hook. Install Node.js 22.18 or later in the 22.x line, or Node.js 24.2 or later, and make sure `node` is on the `PATH` used to launch Conocidex. Add the marketplace once and install the plugin.
